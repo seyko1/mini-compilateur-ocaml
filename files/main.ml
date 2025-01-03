@@ -1,0 +1,23 @@
+open Lexing
+
+let print_err msg pos =
+  Printf.eprintf "Error on line %d col %d: %s.\n"
+    pos.pos_lnum (pos.pos_cnum - pos.pos_bol) msg ;
+  exit 1
+
+let () =
+  if Array.length Sys.argv <> 2 then begin
+    Printf.eprintf "Usage: %s <FILE>\n" Sys.argv.(0) ;
+    exit 1
+  end ;
+
+  let file = open_in Sys.argv.(1) in
+  let buffer = Lexing.from_channel file in
+  try
+    let syntax = Parser.prog Lexer.token buffer in
+    close_in file ;
+    Printf.printf "ok\n"
+  with
+  | Lexer.Error c ->
+    print_err (Printf.sprintf "unrecognized char: '%c'" c)
+              (Lexing.lexeme_start_p buffer)
