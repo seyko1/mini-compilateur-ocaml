@@ -2,7 +2,7 @@
 
 ## Pré-requis
 
-### OCaml
+**1. OCaml**
 
 ```
 sudo apt update
@@ -15,7 +15,7 @@ opam init
 eval $(opam env)
 ```
 
-### Dune
+**2. Dune**
 
 Une fois Opam configuré, utilisez-le pour installer Dune :
 
@@ -23,7 +23,7 @@ Une fois Opam configuré, utilisez-le pour installer Dune :
 opam install dune
 ```
 
-### Menhir
+**3. Menhir**
 
 Menhir sera utilisé pour traiter le module Parser :
 
@@ -31,24 +31,39 @@ Menhir sera utilisé pour traiter le module Parser :
 opam install menhir
 ```
 
+**4. Spim**
+
+Pour executer plus tard les fichiers contenant du code assembleur MIPS, installer spim :
+
+```
+sudo apt install spim
+```
+
 ## Installation
 
-### 1. Cloner le repo
+**1. Cloner le repo**
 
 ```
 git clone https://code.up8.edu/fgodin/p8-mini-compilateur.git
 cd p8-mini-compilateur
 ```
 
-### 2. Construire le projet avec Dune
+**2. Construire le projet avec Dune**
 
 ```
 cd files
 dune build
 ```
 
-### 3. Tester un fichier de test
+**3. Interpréter et compiler un des fichiers de test**
 
 ```
 ./main.exe tests/<filename>.test
+```
+
+**4. Produire un fichier de code assembleur puis l'exécuter avec Spim**
+
+```
+./main.exe tests/<filename>.test > <filename>.s
+spim -file <filename>.s
 ```
