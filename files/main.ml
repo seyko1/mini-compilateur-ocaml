@@ -23,7 +23,12 @@ let () =
     (* Analyse sémantique *)
     (* Non utilisé pour l'instant *)
     let ir = Semantics.analyze syntax in
-    Printf.printf "ok\n"
+
+    (* Compilation *)
+    let mips = Compiler.compile ir in
+
+    (* Génération de l'assembleur MIPS *)
+    Mips.emit stdout mips
   with
   | Lexer.Error c ->
     print_err (Printf.sprintf "unrecognized char: '%c'" c)
