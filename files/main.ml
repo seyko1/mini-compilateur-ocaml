@@ -11,11 +11,18 @@ let () =
     exit 1
   end ;
 
+  (* Ouverture du fichier source *)
   let file = open_in Sys.argv.(1) in
   let buffer = Lexing.from_channel file in
+
   try
+    (* Analyse lexicale et syntaxique *)
     let syntax = Parser.prog Lexer.token buffer in
     close_in file ;
+
+    (* Analyse sémantique *)
+    (* Non utilisé pour l'instant *)
+    let ir = Semantics.analyze syntax in
     Printf.printf "ok\n"
   with
   | Lexer.Error c ->
