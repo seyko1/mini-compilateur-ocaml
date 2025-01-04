@@ -21,6 +21,7 @@ type instr =
 | Li of reg * int
 | Addi of reg * reg * int
 | Add of reg * reg * reg
+| Sub of reg * reg * reg
 | Sw of reg * loc
 | Lw of reg * loc
 | Jal of loc
@@ -60,6 +61,7 @@ let format_instr = function
 | Li (reg, value)             -> Printf.sprintf "  li %s, %d" (format_reg reg) value
 | Addi (reg_dest, reg, value) -> Printf.sprintf "  addi %s, %s, %d" (format_reg reg_dest) (format_reg reg) value
 | Add (reg_dest, reg1, reg2)  -> Printf.sprintf "  add %s, %s, %s" (format_reg reg_dest) (format_reg reg1) (format_reg reg2)
+| Sub (reg_dest, reg1, reg2)  -> Printf.sprintf "  sub %s, %s, %s" (format_reg reg_dest) (format_reg reg1) (format_reg reg2)
 | Sw (reg, loc)               -> Printf.sprintf "  sw %s, %s" (format_reg reg) (format_loc loc)
 | Lw (reg, loc)               -> Printf.sprintf "  lw %s, %s" (format_reg reg) (format_loc loc)
 | Jal loc                     -> Printf.sprintf "  jal %s" (format_loc loc)

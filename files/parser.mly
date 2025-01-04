@@ -1,9 +1,9 @@
 %token Lend
 %token <int> Lint
-%token Lplus
+%token Lplus Lsub
 
 // Rendre Lplus associatif à gauche (1 + 2 + 3 devient forcément (1 + 2) + 3)
-%left Lplus
+%left Lplus Lsub
 
 %start prog
 %type <Ast.Syntax.prog> prog
@@ -16,8 +16,19 @@ prog:
 ;
 
 expr:
-| n = Lint { Int { value = n ; pos = $startpos(n) } }
-// Créer un Call lorsque deux expressions sont séparées par un +
-| a = expr ; Lplus ; b = expr {
-  Call { func = "_add" ; args = [ a ; b ] ; pos = $startpos($2) }  
-}
+  | n = Lint { Int { value = n ; pos = $startpos(n) } }
+  // Créer un Call lorsque deux expressions sont séparées par un opérateur
+  | a = expr ; op = operator ; b = expr %prec Lplus {
+  let ident = match op with
+    | Lplus -> "_add"
+    | Lsub  -> "_sub"
+    | _     -> failwith "unexpected operator"
+  in
+  Call { func = ident ; args = [ a ; b ] ; pos = $startpos(op) }  
+  }
+;
+
+operator:
+| Lplus { Lplus }
+| Lsub { Lsub }
+;
