@@ -14,8 +14,8 @@ let types =
 let stdlib =
   (* Fonction _add  *)
   [ Label "_add"
-  ; Lw (T0, Mem (SP, 4))
-  ; Lw (T1, Mem (SP, 0))
+  ; Lw (T0, Mem (SP, 8))
+  ; Lw (T1, Mem (SP, 4))
   ; Add (V0, T0, T1)
   ; Jr RA
   ]
