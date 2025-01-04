@@ -2,9 +2,16 @@ open Ast.IR
 open Mips
 
 (* Compilation d'une expression en une instruction MIPS *)
-let compile_expr env expr =
+let rec compile_expr env expr =
   match expr with
-  | Int n -> Li (V0, n)
+  | Int n -> [ Li (V0, n) ]
+  | Call (func_name, args) ->
+    (* Faire une liste qui sera le résultat de chaque argument compilé et poussé sur la pile *)
+    List.concat_map
+      (fun arg -> compile_expr env arg @ [ Addi (SP, SP, -4) ; Sw (V0, Mem (SP, 0)) ])
+      args
+    (* Sauter à la fonction et dépiler les arguments *)
+    @ [ Jal (Lbl func_name) ; Addi (SP, SP, 4 * List.length args) ]
 
   (* Compilation du programme en instructions MIPS *)
 let rec compile_prog env prog =
@@ -12,11 +19,17 @@ let rec compile_prog env prog =
   | [] -> [] (* Cas de base : programme vide *)
   | e :: p ->
       let compiled_expr = compile_expr env e in
-      compiled_expr :: compile_prog env p
+      compiled_expr @ compile_prog env p
 
 (* Point d'entrée pour la compilation du programme *)
 let compile prog =
   {
-    text = compile_prog () prog ; (* Section text : instructions compilées *)
+    text = Baselib.stdlib
+      @ [ Label "main" ]
+      (* Sauvegarder l'adresse de retour *)
+      @ [ Addi (SP, SP, -4) ; Sw (RA, Mem (SP, 0)) ]
+      @ compile_prog () prog (* Contenu du main : instructions compilées *)
+      (* Sortir du programme via l'adresse de retour *)
+      @ [ Lw (RA, Mem (SP, 0)) ; Addi (SP, SP, 4) ; Jr RA ] ;
     data = []  (* Section data : vide pour l'instant *)
   }
