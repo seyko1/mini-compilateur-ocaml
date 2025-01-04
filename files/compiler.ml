@@ -10,10 +10,20 @@ let rec compile_expr env expr =
     List.concat_map
       (fun arg -> compile_expr env arg @ [ Addi (SP, SP, -4) ; Sw (V0, Mem (SP, 0)) ])
       args
-    (* Sauter à la fonction et dépiler les arguments *)
-    @ [ Jal (Lbl func_name) ; Addi (SP, SP, 4 * List.length args) ]
+    
+    (* Sauvegarder l'adresse de retour sur la pile *)
+    @ [ Addi (SP, SP, -4) ; Sw (RA, Mem (SP, 0)) ]
 
-  (* Compilation du programme en instructions MIPS *)
+    (* Sauter à la fonction *)
+    @ [ Jal (Lbl func_name) ]
+
+    (* Restaurer l'adresse de retour *)
+    @ [ Lw (RA, Mem (SP, 0)) ; Addi (SP, SP, 4) ]
+
+    (* Dépiler les arguments *)
+    @ [ Addi (SP, SP, 4 * List.length args) ]
+
+(* Compilation du programme en instructions MIPS *)
 let rec compile_prog env prog =
   match prog with
   | [] -> [] (* Cas de base : programme vide *)
@@ -26,10 +36,10 @@ let compile prog =
   {
     text = Baselib.stdlib
       @ [ Label "main" ]
-      (* Sauvegarder l'adresse de retour *)
+      (* Sauvegarder l'adresse de retour du main *)
       @ [ Addi (SP, SP, -4) ; Sw (RA, Mem (SP, 0)) ]
       @ compile_prog () prog (* Contenu du main : instructions compilées *)
-      (* Sortir du programme via l'adresse de retour *)
+      (* Sortir du programme via l'adresse de retour du main *)
       @ [ Lw (RA, Mem (SP, 0)) ; Addi (SP, SP, 4) ; Jr RA ] ;
     data = []  (* Section data : vide pour l'instant *)
   }
