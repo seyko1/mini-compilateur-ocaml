@@ -10,6 +10,8 @@ rule token = parse
 | eof         { Lend }
 | [' ' '\t']+ { token lexbuf } (* appel récursif pour passer au token suivant *)
 | '\n'        { Lexing.new_line lexbuf ; token lexbuf }
+| "return"    { Lreturn }
+| ';'         { Lsc }
 | '+'         { Lplus }
 | '-'         { Lsub }
 | num as n    { Lint (int_of_string n) }

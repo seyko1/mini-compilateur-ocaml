@@ -26,6 +26,7 @@ type instr =
 | Lw of reg * loc
 | Jal of loc
 | Jr of reg
+| B of label
 | Syscall
 
 (* Types pour les directives MIPS *)
@@ -66,6 +67,7 @@ let format_instr = function
 | Lw (reg, loc)               -> Printf.sprintf "  lw %s, %s" (format_reg reg) (format_loc loc)
 | Jal loc                     -> Printf.sprintf "  jal %s" (format_loc loc)
 | Jr reg                      -> Printf.sprintf "  jr %s" (format_reg reg)
+| B label                     -> Printf.sprintf "  b %s" label
 | Syscall                     -> Printf.sprintf "  syscall"
 
 (* Conversion des directives en chaîne de caractères *)

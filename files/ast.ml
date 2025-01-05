@@ -8,7 +8,10 @@ module Syntax = struct
   | Int of { value: int ; pos: Lexing.position }
   | Call of { func: string ; args: expr list ; pos: Lexing.position }
 
-  type prog = expr list
+  type instr =
+  | Return of { expr: expr ; pos: Lexing.position }
+
+  type prog = instr list
 
 end
 
@@ -19,6 +22,9 @@ module IR = struct
   | Int of int
   | Call of string * expr list
 
-  type prog = expr list
+  type instr =
+  | Return of expr
+
+  type prog = instr list
 
 end

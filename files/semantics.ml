@@ -19,12 +19,19 @@ let rec analyze_expr env expr =
       raise (Error (Printf.sprintf "not a function '%s'" c.func, c.pos)) 
 
 (* Analyse sémantique du programme *)
+let analyze_instr env instr =
+  match instr with
+  | Syntax.Return r ->
+    let analyzed_expr = analyze_expr env r.expr in
+    IR.Return analyzed_expr
+
+(* Analyse sémantique du programme *)
 let rec analyze_prog env prog =
   match prog with
   | [] -> []
-  | e :: p ->
-    let analyzed_expr = analyze_expr env e in
-    analyzed_expr :: analyze_prog env p
+  | instr :: p ->
+    let analyzed_instr = analyze_instr env instr in
+    analyzed_instr :: analyze_prog env p
 
 (* Point d'entrée pour l'analyse sémantique *)
 let analyze prog =

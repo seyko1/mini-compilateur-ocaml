@@ -23,13 +23,21 @@ let rec compile_expr env expr =
     (* Dépiler les arguments *)
     @ [ Addi (SP, SP, 4 * List.length args) ]
 
+
+(* Compilation d'une instruction en une instruction MIPS *)
+let compile_instr env instr =
+  match instr with
+  | Return expr ->
+    let compiled_expr = compile_expr env expr in
+    compiled_expr @ [ B "ret" ]
+
 (* Compilation du programme en instructions MIPS *)
 let rec compile_prog env prog =
   match prog with
   | [] -> [] (* Cas de base : programme vide *)
-  | e :: p ->
-      let compiled_expr = compile_expr env e in
-      compiled_expr @ compile_prog env p
+  | instr :: p ->
+      let compiled_instr = compile_instr env instr in
+      compiled_instr @ compile_prog env p
 
 (* Point d'entrée pour la compilation du programme *)
 let compile prog =
@@ -39,7 +47,11 @@ let compile prog =
       (* Sauvegarder l'adresse de retour du main *)
       @ [ Addi (SP, SP, -4) ; Sw (RA, Mem (SP, 0)) ]
       @ compile_prog () prog (* Contenu du main : instructions compilées *)
-      (* Sortir du programme via l'adresse de retour du main *)
-      @ [ Lw (RA, Mem (SP, 0)) ; Addi (SP, SP, 4) ; Jr RA ] ;
+      (* Créer une étiquette de retour du programme *)
+      @ [ Label "ret"
+        ; Lw (RA, Mem (SP, 0))
+        ; Addi (SP, SP, 4)
+        ; Jr RA
+      ] ;
     data = []  (* Section data : vide pour l'instant *)
   }

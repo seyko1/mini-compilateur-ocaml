@@ -21,7 +21,6 @@ let () =
     close_in file ;
 
     (* Analyse sémantique *)
-    (* Non utilisé pour l'instant *)
     let ir = Semantics.analyze syntax in
 
     (* Compilation *)
@@ -33,3 +32,5 @@ let () =
   | Lexer.Error c ->
     print_err (Printf.sprintf "unrecognized char: '%c'" c)
               (Lexing.lexeme_start_p buffer)
+  | Parser.Error ->
+    print_err "syntax error" (Lexing.lexeme_start_p buffer)

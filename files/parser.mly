@@ -1,4 +1,4 @@
-%token Lend
+%token Lreturn Lsc Lend
 %token <int> Lint
 %token Lplus Lsub
 
@@ -11,8 +11,13 @@
 %%
 
 prog:
-| e = expr ; p = prog { e :: p}
+| i = instr ; p = prog { i :: p }
 | Lend { [] }
+;
+
+instr:
+  // Retour d'expression
+  | Lreturn; e = expr; Lsc { Return { expr = e ; pos = $startpos(e) } }
 ;
 
 expr:
