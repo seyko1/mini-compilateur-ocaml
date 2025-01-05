@@ -24,12 +24,12 @@ expr:
   | n = Lint { Int { value = n ; pos = $startpos(n) } }
   // Créer un Call lorsque deux expressions sont séparées par un opérateur
   | a = expr ; op = operator ; b = expr %prec Lplus {
-  let ident = match op with
-    | Lplus -> "_add"
-    | Lsub  -> "_sub"
-    | _     -> failwith "unexpected operator"
-  in
-  Call { func = ident ; args = [ a ; b ] ; pos = $startpos(op) }  
+    let ident = match op with
+      | Lplus -> "_add"
+      | Lsub  -> "_sub"
+      | _     -> failwith "unexpected operator"
+    in
+    Call { func = ident ; args = [ a ; b ] ; pos = $startpos(op) }  
   }
 ;
 
