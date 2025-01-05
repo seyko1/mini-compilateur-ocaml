@@ -1,5 +1,7 @@
 %token Lreturn Lsc Lend
 %token <int> Lint
+%token <string> Lvar
+%token <Ast.type_t> Ltype
 %token Lplus Lsub
 
 // Rendre Lplus associatif à gauche (1 + 2 + 3 devient forcément (1 + 2) + 3)
@@ -16,6 +18,10 @@ prog:
 ;
 
 instr:
+  /* Déclaration d'une variable */
+  | t = Ltype ; v = Lvar ; Lsc {
+    Decl { name = v ; type_t = t ; pos = $startpos }
+  }
   // Retour d'expression
   | Lreturn; e = expr; Lsc { Return { expr = e ; pos = $startpos(e) } }
 ;

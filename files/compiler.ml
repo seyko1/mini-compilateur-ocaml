@@ -1,6 +1,9 @@
 open Ast.IR
 open Mips
 
+(* Associe de variables à un offset sur la pile *)
+type env = (string * int) list
+
 (* Compilation d'une expression en une instruction MIPS *)
 let rec compile_expr env expr =
   match expr with
@@ -21,26 +24,36 @@ let rec compile_expr env expr =
 (* Compilation d'une instruction en une instruction MIPS *)
 let compile_instr env instr =
   match instr with
+  | Decl v ->
+    let new_offset = -4 * (List.length env + 1) in
+    let new_env = (v, new_offset) :: env in
+    [ Addi (SP, SP, -4) ], new_env
   | Return expr ->
     let compiled_expr = compile_expr env expr in
-    compiled_expr @ [ B "ret" ]
+    compiled_expr @ [ B "ret" ], env
 
 (* Compilation du programme en instructions MIPS *)
 let rec compile_prog env prog =
   match prog with
-  | [] -> [] (* Cas de base : programme vide *)
+  | [] -> [], env (* Cas de base : programme vide *)
   | instr :: p ->
-      let compiled_instr = compile_instr env instr in
-      compiled_instr @ compile_prog env p
+      let compiled_instr, new_env = compile_instr env instr in
+      let compiled_prog, final_env = compile_prog new_env p in
+      compiled_instr @ compiled_prog, final_env
 
 (* Point d'entrée pour la compilation du programme *)
 let compile prog =
+  let compiled_prog, final_env = compile_prog [] prog in
+  let stack_size = 4 * List.length final_env in
   {
     text = Baselib.stdlib
       @ [ Label "main" ]
       (* Sauvegarder l'adresse de retour du main *)
       @ [ Addi (SP, SP, -4) ; Sw (RA, Mem (SP, 0)) ]
-      @ compile_prog () prog (* Contenu du main : instructions compilées *)
+      (* Contenu du main : instructions compilées *)
+      @ compiled_prog
+      (* Libérer l'espace alloué pour les variables *)
+      @ [ Addi (SP, SP, stack_size) ]
       (* Créer une étiquette de retour du programme *)
       @ [ Label "ret"
         ; Lw (RA, Mem (SP, 0))
