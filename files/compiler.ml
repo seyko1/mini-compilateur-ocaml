@@ -10,15 +10,9 @@ let rec compile_expr env expr =
     List.concat_map
       (fun arg -> compile_expr env arg @ [ Addi (SP, SP, -4) ; Sw (V0, Mem (SP, 0)) ])
       args
-    
-    (* Sauvegarder l'adresse de retour sur la pile *)
-    @ [ Addi (SP, SP, -4) ; Sw (RA, Mem (SP, 0)) ]
 
     (* Sauter à la fonction *)
     @ [ Jal (Lbl func_name) ]
-
-    (* Restaurer l'adresse de retour *)
-    @ [ Lw (RA, Mem (SP, 0)) ; Addi (SP, SP, 4) ]
 
     (* Dépiler les arguments *)
     @ [ Addi (SP, SP, 4 * List.length args) ]
