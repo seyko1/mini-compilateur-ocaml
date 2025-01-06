@@ -15,6 +15,7 @@ rule token = parse
 | "return"         { Lreturn }
 | "int"            { Ltype (Int_t) }
 | identifier as id { Lvar id }
+| '='              { Lassign }
 | ';'              { Lsc }
 | '+'              { Lplus }
 | '-'              { Lsub }

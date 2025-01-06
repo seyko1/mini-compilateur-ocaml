@@ -3,18 +3,50 @@ open Baselib
 
 exception Error of string * Lexing.position
 
+let err_type expected given pos =
+  raise (
+    Error (
+      Printf.sprintf
+        "expected %s but given %s"
+        (string_of_type_t expected)
+        (string_of_type_t given),
+      pos
+    )
+  )
+
+(* Compare deux listes de types élément par élément *)
+let rec compare_types expected given pos =
+  match (expected, given) with
+  | [], [] -> ()
+  | t1 :: rest1, t2 :: rest2 ->
+     if t1 <> t2 then
+      err_type t1 t2 pos
+     else
+      compare_types rest1 rest2 pos  (* vérifier les args restants *)
+  | _ ->  (* Longueurs différentes ? *)
+      raise (Error (Printf.sprintf "Mismatch length of lists", pos))
+
+let analyze_value value =
+  match value with
+  (* Renvoyer la valeur et le type *)
+  | Syntax.Int n -> (IR.Int n, Int_t)
+
 (* Analyse sémantique d'une expression *)
 let rec analyze_expr env expr =
   match expr with
-  | Syntax.Int n  -> IR.Int n.value
+  | Syntax.Value v  ->
+    let (value, type_t) = analyze_value v.value in
+    (IR.Value value, type_t)
   | Syntax.Call c ->
     match Env.find_opt c.func env with
     | None ->
       raise (Error (Printf.sprintf "unknown function '%s'" c.func, c.pos))
-    | Some (Func_t (_, _)) ->
+    | Some (Func_t (return_type, arg_types)) ->
       (* Commencer par une simple analyse des expressions reçues en argument *)
       let analyzed_args = List.map (fun arg -> analyze_expr env arg) c.args in
-      IR.Call (c.func, analyzed_args)
+      let arg_types_given = List.map snd analyzed_args in
+      compare_types arg_types arg_types_given c.pos ;
+      IR.Call (c.func, List.map fst analyzed_args), return_type
     | Some _ ->
       raise (Error (Printf.sprintf "not a function '%s'" c.func, c.pos)) 
 
@@ -23,8 +55,17 @@ let analyze_instr env instr =
   match instr with
   | Syntax.Decl d ->
     IR.Decl d.name, Env.add d.name d.type_t env
+  | Syntax.Assign a ->
+    (* Vérifier si l'on écrit dans une variable qui existe *)
+    if not (Env.mem a.var env) then
+      raise (Error (Printf.sprintf "unbound variable: '%s'" a.var, a.pos));
+    let var_type = Env.find a.var env in
+    let analyzed_expr, analyzed_type = analyze_expr env a.expr in
+    if var_type <> analyzed_type then
+      err_type var_type analyzed_type a.pos;
+    IR.Assign (a.var, analyzed_expr), env
   | Syntax.Return r ->
-    let analyzed_expr = analyze_expr env r.expr in
+    let analyzed_expr, _ = analyze_expr env r.expr in
     IR.Return analyzed_expr, env
 
 (* Analyse sémantique du programme *)

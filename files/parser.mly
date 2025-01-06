@@ -1,4 +1,4 @@
-%token Lreturn Lsc Lend
+%token Lreturn Lassign Lsc Lend
 %token <int> Lint
 %token <string> Lvar
 %token <Ast.type_t> Ltype
@@ -18,16 +18,20 @@ prog:
 ;
 
 instr:
-  /* Déclaration d'une variable */
+  // Déclaration d'une variable
   | t = Ltype ; v = Lvar ; Lsc {
     Decl { name = v ; type_t = t ; pos = $startpos }
+  }
+  // Assignation d'une variable déjà déclarée
+  | v = Lvar ; Lassign ; e = expr ; Lsc {
+    Assign { var = v ; expr = e ; pos = $startpos(v) }
   }
   // Retour d'expression
   | Lreturn; e = expr; Lsc { Return { expr = e ; pos = $startpos(e) } }
 ;
 
 expr:
-  | n = Lint { Int { value = n ; pos = $startpos(n) } }
+  | n = Lint { Value { value = Int n ; pos = $startpos(n) } }
   // Créer un Call lorsque deux expressions sont séparées par un opérateur
   | a = expr ; op = operator ; b = expr %prec Lplus {
     let ident = match op with
