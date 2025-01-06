@@ -13,21 +13,26 @@
 %%
 
 prog:
-| i = instr ; p = prog { i :: p }
+| i = instr ; p = prog { i @ p }
 | Lend { [] }
 ;
 
 instr:
   // Déclaration d'une variable
   | t = Ltype ; v = Lvar ; Lsc {
-    Decl { name = v ; type_t = t ; pos = $startpos }
+    [ Decl { name = v ; type_t = t ; pos = $startpos } ]
   }
   // Assignation d'une variable déjà déclarée
   | v = Lvar ; Lassign ; e = expr ; Lsc {
-    Assign { var = v ; expr = e ; pos = $startpos(v) }
+    [ Assign { var = v ; expr = e ; pos = $startpos(v) } ]
   }
+  (* Déclaration et assignation inline *)
+  | t = Ltype ; v = Lvar ; Lassign ; e = expr ; Lsc {
+      [ Decl { name = v ; type_t = t ; pos = $startpos(v) }
+      ; Assign { var = v ; expr = e ; pos = $startpos($3) } ]
+    }
   // Retour d'expression
-  | Lreturn; e = expr; Lsc { Return { expr = e ; pos = $startpos(e) } }
+  | Lreturn; e = expr; Lsc { [ Return { expr = e ; pos = $startpos(e) } ] }
 ;
 
 expr:
