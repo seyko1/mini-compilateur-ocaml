@@ -8,7 +8,8 @@ module Env = Map.Make(String)
 type info = { code: Mips.instr list ; env: Mips.loc Env.t ; fp_offset: int }
 
 let compile_value = function
-  | Int n -> [ Li (V0, n) ]
+  | Int n  -> [ Li (V0, n) ]
+  | Bool b -> [ Li (V0, if b then 1 else 0) ]
 
 (* Compilation d'une expression en une instruction MIPS *)
 let rec compile_expr expr env =

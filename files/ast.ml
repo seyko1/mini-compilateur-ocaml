@@ -1,10 +1,12 @@
 type type_t =
   | Int_t
+  | Bool_t
   | Func_t of type_t * type_t list
 
 let rec string_of_type_t t =
   match t with
   | Int_t -> "int"
+  | Bool_t -> "bool"
   | Func_t (ret, args) ->
       (if List.length args > 1 then "(" else "")
       ^ String.concat ", " (List.map string_of_type_t args)
@@ -16,7 +18,8 @@ module Syntax = struct
   type ident = string
 
   type value =
-    | Int of int
+    | Int  of int
+    | Bool of bool
 
   type expr =
     | Value of { value: value ; pos: Lexing.position }
@@ -38,7 +41,8 @@ module IR = struct
   type ident = string
 
   type value =
-    | Int of int
+    | Int  of int
+    | Bool of bool
 
   type expr =
     | Value  of value

@@ -5,6 +5,7 @@
 }
 
 let num        = ['0' - '9']+
+let bool       = "true" | "false"
 let alpha      = ['a'-'z' 'A'-'Z']
 let identifier = alpha (alpha | num | '-' | '_')*
 
@@ -14,6 +15,8 @@ rule token = parse
 | '\n'             { Lexing.new_line lexbuf ; token lexbuf }
 | "return"         { Lreturn }
 | "int"            { Ltype (Int_t) }
+| "bool"           { Ltype (Bool_t) }
+| bool as b        { Lbool (bool_of_string b) }
 | identifier as id { Lvar id }
 | '='              { Lassign }
 | ';'              { Lsc }

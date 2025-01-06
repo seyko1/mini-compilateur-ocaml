@@ -1,5 +1,6 @@
 %token Lreturn Lassign Lsc Lend
 %token <int> Lint
+%token <bool> Lbool
 %token <string> Lvar
 %token <Ast.type_t> Ltype
 %token Lplus Lsub
@@ -36,8 +37,9 @@ instr:
 ;
 
 expr:
-  | n  = Lint { Value { value = Int n ; pos = $startpos(n) } }
-  | id = Lvar { Var { name = id ; pos = $startpos } }
+  | n  = Lint  { Value { value = Int n ; pos = $startpos(n) } }
+  | b  = Lbool { Value { value = Bool (b) ; pos = $startpos } }
+  | id = Lvar  { Var { name = id ; pos = $startpos } }
   // Créer un Call lorsque deux expressions sont séparées par un opérateur
   | a  = expr ; op = operator ; b = expr %prec Lplus {
     let ident = match op with

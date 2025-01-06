@@ -29,7 +29,8 @@ let rec compare_types expected given pos =
 let analyze_value value =
   match value with
   (* Renvoyer la valeur et le type *)
-  | Syntax.Int n -> (IR.Int n, Int_t)
+  | Syntax.Int n  -> (IR.Int n, Int_t)
+  | Syntax.Bool b -> (Bool b, Bool_t)
 
 (* Analyse sémantique d'une expression *)
 let rec analyze_expr env expr =
