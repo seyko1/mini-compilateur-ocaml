@@ -20,6 +20,7 @@ module Syntax = struct
 
   type expr =
     | Value of { value: value ; pos: Lexing.position }
+    | Var   of { name : ident ; pos : Lexing.position }
     | Call  of { func: string ; args: expr list ; pos: Lexing.position }
 
   type instr =
@@ -41,6 +42,7 @@ module IR = struct
 
   type expr =
     | Value  of value
+    | Var    of ident
     | Call   of string * expr list
 
   type instr =

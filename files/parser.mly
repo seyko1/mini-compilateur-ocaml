@@ -36,9 +36,10 @@ instr:
 ;
 
 expr:
-  | n = Lint { Value { value = Int n ; pos = $startpos(n) } }
+  | n  = Lint { Value { value = Int n ; pos = $startpos(n) } }
+  | id = Lvar { Var { name = id ; pos = $startpos } }
   // Créer un Call lorsque deux expressions sont séparées par un opérateur
-  | a = expr ; op = operator ; b = expr %prec Lplus {
+  | a  = expr ; op = operator ; b = expr %prec Lplus {
     let ident = match op with
       | Lplus -> "_add"
       | Lsub  -> "_sub"

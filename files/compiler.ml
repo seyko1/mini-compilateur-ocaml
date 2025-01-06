@@ -14,6 +14,7 @@ let compile_value = function
 let rec compile_expr expr env =
   match expr with
   | Value v -> compile_value v
+  | Var v   -> [ Lw (V0, Env.find v env) ]
   | Call (func_name, args) ->
     let compiled_args = List.rev_map
       ( fun arg ->

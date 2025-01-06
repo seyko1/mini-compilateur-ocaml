@@ -37,6 +37,12 @@ let rec analyze_expr env expr =
   | Syntax.Value v  ->
     let (value, type_t) = analyze_value v.value in
     (IR.Value value, type_t)
+  | Syntax.Var v ->
+    if Env.mem v.name env then
+      let found_type = Env.find v.name env in
+      IR.Var v.name, found_type
+    else
+      raise (Error (Printf.sprintf "unbound variable '%s'" v.name, v.pos))
   | Syntax.Call c ->
     match Env.find_opt c.func env with
     | None ->
