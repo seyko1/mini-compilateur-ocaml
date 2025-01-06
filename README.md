@@ -67,3 +67,53 @@ dune build
 ./main.exe tests/<filename>.test > <filename>.s
 spim -file <filename>.s
 ```
+
+## Description des fichiers et répertoires du projet
+
+| **Fichier/Répertoire** | **Description**                                                                 |
+|-------------------------|---------------------------------------------------------------------------------|
+| `parser.mly`           | Analyseur syntaxique via **menhir**, construisant l'AST à partir des tokens.        |
+| `lexer.mll`            | Analyseur lexical via `ocamllex` pour découper le code source en tokens.             |
+| `ast.ml`               | Définition des structures de données représentant l'arbre syntaxique abstrait (AST). |
+| `semantics.ml`         | Vérification des types et des règles sémantiques dans l'AST.         |
+| `simplifier.ml`        | Simplification de la représentation intermédiaire en collectant les chaînes pour simplifier la compilation en assembleur MIPS |
+| `compiler.ml`          | Implémente la compilation du langage intermédiaire simplifié en assembleur MIPS |
+| `mips.ml`              | Permet de générer le programme en assembleur MIPS.         |
+| `main.ml`              | Point d'entrée principal du programme, lis un fichier en entrée, lance les phases d'interprétation / compilation et génère de l'assembleur MIPS dans la sortie standard.        |
+| `baselib.ml`           | Bibliothèque de fonctions utilitaires et primitives nécessaires au compilateur. |
+| `outputs/`             | Répertoire pour les fichiers de sortie du compilateur (fichiers `.s`).          |
+| `tests/`               | Répertoire contenant les fichiers de code à tester. |
+
+
+## Fonctionnalitées du langage testées de bout en bout
+
+**Types**
+
+- ✅ Entiers
+- ✅ Booléens
+- ✅ Chaîne de caractères
+
+**Expressions**
+
+- ✅ Constantes
+- ✅ Variables
+- ✅ Appel de fonctions natives (uniquement `_add`, `_sub` pour l'instant)
+
+**Instructions**
+
+- ✅ Déclaration de variable typées
+- ✅ Assignation d'une expression à une variable
+- ✅ Retour d'expression
+
+## Prochaines fonctionnalités à ajouter
+
+- 🚧 Ajout d'opérateurs logique sur les booléens
+- 🚧 Ajout d'opérateurs de multiplication, division, modulo...
+- 🚧 Branchements conditionnels
+- 🚧 Boucles
+- 🚧 Passer d'une liste d'instructions à une liste de définitions de fonctions
+- 🚧 Ajout de fonctions natives supplémentaire pour support les appels système Mips
+
+## Liens du repository GIT
+
+https://code.up8.edu/fgodin/p8-mini-compilateur
