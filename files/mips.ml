@@ -8,6 +8,7 @@ type reg =
   | T1
   | RA
   | SP
+  | FP
 
 (* Type représentant une localisation en mémoire *)
 type loc =
@@ -50,6 +51,7 @@ let format_reg = function
   | T1 -> "$t1"
   | RA -> "$ra"
   | SP -> "$sp"
+  | FP -> "$fp"
 
 let format_loc = function
   | Lbl label -> label
