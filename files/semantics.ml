@@ -29,19 +29,20 @@ let rec compare_types expected given pos =
 let analyze_value value =
   match value with
   (* Renvoyer la valeur et le type *)
-  | Syntax.Int n  -> (IR.Int n, Int_t)
-  | Syntax.Bool b -> (Bool b, Bool_t)
+  | Syntax.Int n  -> (V1.Int n, Int_t)
+  | Syntax.Bool b -> (V1.Bool b, Bool_t)
+  | Syntax.Str s  -> (V1.Str s, Str_t)
 
 (* Analyse sémantique d'une expression *)
 let rec analyze_expr env expr =
   match expr with
   | Syntax.Value v  ->
     let (value, type_t) = analyze_value v.value in
-    (IR.Value value, type_t)
+    (IR1.Value value, type_t)
   | Syntax.Var v ->
     if Env.mem v.name env then
       let found_type = Env.find v.name env in
-      IR.Var v.name, found_type
+      IR1.Var v.name, found_type
     else
       raise (Error (Printf.sprintf "unbound variable '%s'" v.name, v.pos))
   | Syntax.Call c ->
@@ -53,7 +54,7 @@ let rec analyze_expr env expr =
       let analyzed_args = List.map (fun arg -> analyze_expr env arg) c.args in
       let arg_types_given = List.map snd analyzed_args in
       compare_types arg_types arg_types_given c.pos ;
-      IR.Call (c.func, List.map fst analyzed_args), return_type
+      IR1.Call (c.func, List.map fst analyzed_args), return_type
     | Some _ ->
       raise (Error (Printf.sprintf "not a function '%s'" c.func, c.pos)) 
 
@@ -61,7 +62,7 @@ let rec analyze_expr env expr =
 let analyze_instr env instr =
   match instr with
   | Syntax.Decl d ->
-    IR.Decl d.name, Env.add d.name d.type_t env
+    IR1.Decl d.name, Env.add d.name d.type_t env
   | Syntax.Assign a ->
     (* Vérifier si l'on écrit dans une variable qui existe *)
     if not (Env.mem a.var env) then
@@ -70,10 +71,10 @@ let analyze_instr env instr =
     let analyzed_expr, analyzed_type = analyze_expr env a.expr in
     if var_type <> analyzed_type then
       err_type var_type analyzed_type a.pos;
-    IR.Assign (a.var, analyzed_expr), env
+    IR1.Assign (a.var, analyzed_expr), env
   | Syntax.Return r ->
     let analyzed_expr, _ = analyze_expr env r.expr in
-    IR.Return analyzed_expr, env
+    IR1.Return analyzed_expr, env
 
 (* Analyse sémantique du programme *)
 let rec analyze_prog env prog =

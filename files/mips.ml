@@ -20,6 +20,7 @@ type instr =
   | Nop
   | Label   of label
   | Li      of reg * int
+  | La      of reg * loc
   | Addi    of reg * reg * int
   | Add     of reg * reg * reg
   | Sub     of reg * reg * reg
@@ -62,6 +63,7 @@ let format_instr = function
   | Nop                         -> "  nop"
   | Label label                 -> Printf.sprintf "%s:" label
   | Li (reg, value)             -> Printf.sprintf "  li %s, %d" (format_reg reg) value
+  | La (reg, loc)               -> Printf.sprintf "  la %s, %s" (format_reg reg) (format_loc loc)
   | Addi (reg_dest, reg, value) -> Printf.sprintf "  addi %s, %s, %d" (format_reg reg_dest) (format_reg reg) value
   | Add (reg_dest, reg1, reg2)  -> Printf.sprintf "  add %s, %s, %s" (format_reg reg_dest) (format_reg reg1) (format_reg reg2)
   | Sub (reg_dest, reg1, reg2)  -> Printf.sprintf "  sub %s, %s, %s" (format_reg reg_dest) (format_reg reg1) (format_reg reg2)

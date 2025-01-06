@@ -1,12 +1,14 @@
 type type_t =
   | Int_t
   | Bool_t
+  | Str_t
   | Func_t of type_t * type_t list
 
 let rec string_of_type_t t =
   match t with
   | Int_t -> "int"
   | Bool_t -> "bool"
+  | Str_t -> "string"
   | Func_t (ret, args) ->
       (if List.length args > 1 then "(" else "")
       ^ String.concat ", " (List.map string_of_type_t args)
@@ -20,6 +22,7 @@ module Syntax = struct
   type value =
     | Int  of int
     | Bool of bool
+    | Str  of string
 
   type expr =
     | Value of { value: value ; pos: Lexing.position }
@@ -35,17 +38,31 @@ module Syntax = struct
 
 end
 
-(* Représentation intermédiaire *)
-module IR = struct
+module type Parameters = sig
+  type value
+end
 
-  type ident = string
-
+module V1 = struct
   type value =
     | Int  of int
     | Bool of bool
+    | Str  of string (* chaine de caractère *)
+end
+
+module V2 = struct
+  type value =
+    | Int  of int
+    | Bool of bool
+    | Data of string (* références a des labels dans la section .data *)
+end
+
+(* Représentation intermédiaire *)
+module IR (P : Parameters) = struct
+
+  type ident = string
 
   type expr =
-    | Value  of value
+    | Value  of P.value
     | Var    of ident
     | Call   of string * expr list
 
@@ -57,3 +74,6 @@ module IR = struct
   type prog = instr list
 
 end
+
+module IR1 = IR (V1)
+module IR2 = IR (V2)

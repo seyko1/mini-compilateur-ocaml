@@ -21,10 +21,12 @@ let () =
     close_in file ;
 
     (* Analyse sémantique *)
-    let ir = Semantics.analyze syntax in
+    let ir1 = Semantics.analyze syntax in
+
+    let ir2 = Simplifier.simplify ir1 in
 
     (* Compilation *)
-    let mips = Compiler.compile ir in
+    let mips = Compiler.compile ir2 in
 
     (* Génération de l'assembleur MIPS *)
     Mips.emit stdout mips

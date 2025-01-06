@@ -1,4 +1,5 @@
-open Ast.IR
+open Ast.IR2
+open Ast.V2
 open Mips
 
 (* Gère l'association entre les noms des variables et leurs emplacements en mémoire. *)
@@ -10,6 +11,7 @@ type info = { code: Mips.instr list ; env: Mips.loc Env.t ; fp_offset: int }
 let compile_value = function
   | Int n  -> [ Li (V0, n) ]
   | Bool b -> [ Li (V0, if b then 1 else 0) ]
+  | Data l -> [ La (V0, Lbl l) ]
 
 (* Compilation d'une expression en une instruction MIPS *)
 let rec compile_expr expr env =
@@ -59,7 +61,7 @@ and compile_prog prog info =
       compile_prog p (compile_instr instr info)
 
 (* Point d'entrée pour la compilation du programme *)
-let compile prog =
+let compile (prog, data) =
   let compiled_prog = compile_prog prog { code = [] ; env =  Env.empty ; fp_offset = 8 } in 
   {
     text = Baselib.stdlib
@@ -74,5 +76,5 @@ let compile prog =
       ; Lw (RA, Mem (FP, 0))
       ; Lw (FP, Mem (FP, -4))
       ; Jr RA ] ;
-    data = []  (* Section data : vide pour l'instant *)
+    data = List.map (fun (l, s) -> (l, Asciiz s)) data
   }
