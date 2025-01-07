@@ -85,34 +85,55 @@ spim -file <filename>.s
 | `tests/`               | Répertoire contenant les fichiers de code à tester. |
 
 
+
 ## Fonctionnalitées du langage testées de bout en bout
 
 **Types**
 
-- ✅ Entiers
-- ✅ Booléens
-- ✅ Chaîne de caractères
+- ✅ Entiers (`int`)
+- ✅ Booléens (`bool`)
+- ✅ Chaîne de caractères (`string`)
 
 **Expressions**
 
-- ✅ Constantes
+- ✅ Constantes  (ex. `1`, `"pwet"`, `true`)
 - ✅ Variables
 - ✅ Appel de fonctions natives (uniquement `_add`, `_sub` pour l'instant)
 
 **Instructions**
 
-- ✅ Déclaration de variable typées
-- ✅ Assignation d'une expression à une variable
-- ✅ Retour d'expression
+- ✅ Déclaration de variable typées (ex. `int a;`)
+- ✅ Assignation d'une expression à une variable (ex. `a = 1;`)
+- ✅ Retour d'expression (ex. `return 1;`, `return a`, `return 1 + 2`)
 
-## Prochaines fonctionnalités à ajouter
+Structures de programme
+- ✅ Définitions de fonctions sans arguments (ex. `main() { ... }`)
+- ✅ Blocs d'instructions (liste d'instructions exécutées séquentiellement)
 
-- 🚧 Ajout d'opérateurs logique sur les booléens
-- 🚧 Ajout d'opérateurs de multiplication, division, modulo...
-- 🚧 Branchements conditionnels
-- 🚧 Boucles
-- 🚧 Passer d'une liste d'instructions à une liste de définitions de fonctions
-- 🚧 Ajout de fonctions natives supplémentaire pour support les appels système Mips
+## Fonctionnalités à venir
+
+**Appels de fonctions**
+
+- 🚧 Appels de fonctions définies dans le programme : non pris en charge (ex. `pwet();` → Erreur de syntaxe)
+
+**Opérateurs**
+
+- 🔜 Opérateurs logiques sur les booléens (&&, ||, !) : pas encore pris en charge
+- 🔜 Opérateurs supplémentaires : multiplication (*), division (/), modulo (%) en attente d'implémentation.
+
+**Structures de contrôle**
+
+- 🔜 Branchements conditionnels (ex. if (x > 0) { ... } else { ... })
+- 🔜 Boucles (ex. while, for)
+
+**Support des fonctions**
+
+- 🔜 Gestion des appels de fonctions dans un bloc d'instructions.
+
+**Appels système**
+
+- 🔜 Ajout de fonctions natives supplémentaires pour supporter les appels système en MIPS.
+
 
 ## Liens du repository GIT
 
