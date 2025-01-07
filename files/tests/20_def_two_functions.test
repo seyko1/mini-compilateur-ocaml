@@ -1,0 +1,7 @@
+pwet () {
+   return true;
+}
+
+main () {
+   return false;
+}
