@@ -26,6 +26,11 @@ rule token = parse
 | ';'                 { Lsc }
 | '+'                 { Lplus }
 | '-'                 { Lsub }
+| "{"                 { Lbracket }
+| "}"                 { Rbracket }
+| "("                 { Lpar }
+| ")"                 { Rpar }
+| ","                 { Lcomma }
 | string_literal as s { Lstring (String.sub s 1 (String.length s - 2)) }  (* retirer les guillemets *)
 | num as n            { Lint (int_of_string n) }
 | _ as c              { raise (Error c) }

@@ -6,7 +6,12 @@ open Mips
 module Env = Map.Make(String)
 
 (* Regroupe le code généré, l'environnement des variables, et le décalage de pile. *)
-type info = { code: Mips.instr list ; env: Mips.loc Env.t ; fp_offset: int }
+type info = {
+  code        : Mips.instr list ;
+  env         : Mips.loc Env.t ;
+  fp_offset   : int ;
+  return_label: string
+}
 
 let compile_value = function
   | Int n  -> [ Li (V0, n) ]
@@ -50,31 +55,59 @@ let rec compile_instr instr info =
     { info with
       code = info.code
              @ compile_expr expr info.env
-             @ [ B "ret" ]
+             @ [ B info.return_label ]
     }
+and compile_block block info =
+  match block with
+  | [] -> info
+  | instr :: block ->
+    compile_block block (compile_instr instr info)
+
+let compile_def (Func (name, args, block)) =
+  let compiled_block = compile_block
+    block
+    {
+      code = [] ; 
+      (* Mini environnent pour stocker les arguments de la fonction et leur offset dans le frame pointer *)
+      env = List.fold_left
+            (fun env (index, arg) ->
+              Env.add arg (Mem (FP, 4 * index)) env
+            )
+            (*  accumulateur *)
+            Env.empty
+            (* liste de départ : paires d'index / argument *)
+            (List.mapi (fun index arg -> index + 1, arg) args) ;
+      fp_offset = 8 ;
+      return_label = "ret_" ^ name
+    }
+  in
+  (* code *)
+  []
+  @ [ Label name
+      ; Addi (SP, SP, -compiled_block.fp_offset)
+      ; Sw (RA, Mem (SP, compiled_block.fp_offset - 4))
+      ; Sw (FP, Mem (SP, compiled_block.fp_offset - 8))
+      ; Addi (FP, SP, compiled_block.fp_offset - 4)
+    ]
+  @ compiled_block.code
+  @ [ Label compiled_block.return_label
+      ; Addi (SP, SP, compiled_block.fp_offset)
+      ; Lw (RA, Mem (FP, 0))
+      ; Lw (FP, Mem (FP, -4))
+      ; Jr RA
+    ]
 
 (* Compilation du programme en instructions MIPS *)
-and compile_prog prog info =
+let rec compile_prog prog =
   match prog with
-  | [] -> info (* Cas de base : programme vide *)
-  | instr :: p ->
-      compile_prog p (compile_instr instr info)
+  | [] -> [] (* Cas de base : programme vide *)
+  | def :: prog ->
+    let compiled_def = compile_def def in
+    compiled_def @ (compile_prog prog)
 
 (* Point d'entrée pour la compilation du programme *)
 let compile (prog, data) =
-  let compiled_prog = compile_prog prog { code = [] ; env =  Env.empty ; fp_offset = 8 } in 
   {
-    text = Baselib.stdlib
-      @ [ Label "main"
-      ; Addi (SP, SP, -compiled_prog.fp_offset)
-      ; Sw (RA, Mem (SP, compiled_prog.fp_offset - 4))
-      ; Sw (FP, Mem (SP, compiled_prog.fp_offset - 8))
-      ; Addi (FP, SP, compiled_prog.fp_offset - 4)]
-      @ compiled_prog.code
-      @ [ Label "ret"
-      ; Addi (SP, SP, compiled_prog.fp_offset)
-      ; Lw (RA, Mem (FP, 0))
-      ; Lw (FP, Mem (FP, -4))
-      ; Jr RA ] ;
+    text = Baselib.stdlib @ compile_prog prog;
     data = List.map (fun (l, s) -> (l, Asciiz s)) data
   }

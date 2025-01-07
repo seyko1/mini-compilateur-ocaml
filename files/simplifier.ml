@@ -40,16 +40,28 @@ let collect_constant_strings code env =
       let expr2, new_env = ccs_expr env expr in
       IR2.Return expr2, new_env
   in
+  let rec ccs_block env = function
+    | [] -> [], env
+    | instr :: block ->
+      let new_instr, new_env = ccs_instr env instr in
+      let new_block, env_final = ccs_block new_env block in
+      new_instr :: new_block, env_final
+  in
+  let ccs_def env = function
+    | IR1.Func (name, args, block) ->
+       let new_block, new_env = ccs_block env block in
+       IR2.Func (name, args, new_block), new_env
+  in
   let rec ccs_prog env = function
     | [] -> [], env
     (* i: premiere instruction, r: reste de la liste *)
-    | i :: r ->
-       let i2, new_env = ccs_instr env i in
-       let prog2, final_env = ccs_prog new_env r in
-       i2 :: prog2, final_env
+    | def :: block ->
+       let new_def, new_env = ccs_def env def in
+       let new_prog, final_env = ccs_prog new_env block in
+       new_def :: new_prog, final_env
   in
-  let code2, env_final = ccs_prog env code in
+  let defs, env_final = ccs_prog env code in
   let const_strings = Env.bindings env_final in
-  code2, const_strings
+  defs, const_strings
 
 let simplify code = collect_constant_strings code Env.empty

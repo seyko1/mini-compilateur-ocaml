@@ -20,21 +20,33 @@ module Syntax = struct
   type ident = string
 
   type value =
-    | Int  of int
-    | Bool of bool
-    | Str  of string
+  | Int  of int
+  | Bool of bool
+  | Str  of string
 
   type expr =
-    | Value of { value: value ; pos: Lexing.position }
-    | Var   of { name : ident ; pos : Lexing.position }
-    | Call  of { func: string ; args: expr list ; pos: Lexing.position }
+  | Value of { value: value ; pos: Lexing.position }
+  | Var   of { name: ident ; pos: Lexing.position }
+  | Call  of { func: string ; args: expr list ; pos: Lexing.position }
 
   type instr =
-    | Decl   of { name : ident ; type_t : type_t ; pos : Lexing.position }
-    | Assign of { var: ident ; expr: expr ; pos: Lexing.position }
-    | Return of { expr: expr ; pos: Lexing.position }
+  | Decl   of { name: ident ; type_t: type_t ; pos: Lexing.position }
+  | Assign of { var: ident ; expr: expr ; pos: Lexing.position }
+  | Return of { expr: expr ; pos: Lexing.position }
 
-  type prog = instr list
+  type block = instr list
+
+  type arg = { type_t: type_t ; name: ident }
+
+  type def =
+    | Func of {
+      name: ident ;
+      args: arg list ;
+      block: block ;
+      pos: Lexing.position
+    }
+
+  type prog = def list
 
 end
 
@@ -70,8 +82,10 @@ module IR (P : Parameters) = struct
     | Decl   of ident
     | Assign of ident * expr
     | Return of expr
-
-  type prog = instr list
+  and block = instr list
+  type def =
+    | Func of ident * ident list * block
+  type prog = def list
 
 end
 

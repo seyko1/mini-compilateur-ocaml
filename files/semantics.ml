@@ -58,7 +58,7 @@ let rec analyze_expr env expr =
     | Some _ ->
       raise (Error (Printf.sprintf "not a function '%s'" c.func, c.pos)) 
 
-(* Analyse sémantique du programme *)
+(* Analyse sémantique d'une instruction *)
 let analyze_instr env instr =
   match instr with
   | Syntax.Decl d ->
@@ -76,13 +76,31 @@ let analyze_instr env instr =
     let analyzed_expr, _ = analyze_expr env r.expr in
     IR1.Return analyzed_expr, env
 
+(* Analyse sémantique d'un bloc d'instructions *)
+let rec analyze_block env block =
+  match block with
+  | [] -> [], env
+  | instr :: block ->
+    let analyzed_instr, new_env = analyze_instr env instr in
+    let analyzed_block, final_env = analyze_block new_env block in
+    (analyzed_instr :: analyzed_block), final_env
+
+(* Analyse sémantique de définition d'une fonction *)
+let analyze_def env def =
+  match def with
+  | Syntax.Func f ->
+    let analyzed_block, _ = analyze_block env f.block in
+    (* Renvoyer la définition IR1 avec le block analysé et l'environnement mis à jour *)
+    IR1.Func (f.name, List.map (fun (a: Syntax.arg) -> a.name) f.args, analyzed_block),
+    Env.add f.name (Func_t (Int_t, List.map (fun (a: Syntax.arg) -> a.type_t) f.args)) env
+
 (* Analyse sémantique du programme *)
 let rec analyze_prog env prog =
   match prog with
   | [] -> []
-  | instr :: p ->
-    let analyzed_instr, new_env = analyze_instr env instr in
-    analyzed_instr :: analyze_prog new_env p
+  | def :: p ->
+    let analyzed_def, new_env = analyze_def env def in
+    analyzed_def :: analyze_prog new_env p
 
 (* Point d'entrée pour l'analyse sémantique *)
 let analyze prog =
