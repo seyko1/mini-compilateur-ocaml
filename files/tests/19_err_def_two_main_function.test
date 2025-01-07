@@ -1,0 +1,8 @@
+main () {
+   bool pwet;
+}
+
+main () {
+   int a;
+   a = 1024; 
+}

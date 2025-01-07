@@ -89,10 +89,13 @@ let rec analyze_block env block =
 let analyze_def env def =
   match def with
   | Syntax.Func f ->
-    let analyzed_block, _ = analyze_block env f.block in
-    (* Renvoyer la définition IR1 avec le block analysé et l'environnement mis à jour *)
-    IR1.Func (f.name, List.map (fun (a: Syntax.arg) -> a.name) f.args, analyzed_block),
-    Env.add f.name (Func_t (Int_t, List.map (fun (a: Syntax.arg) -> a.type_t) f.args)) env
+    if Env.mem f.name env then
+      raise (Error (Printf.sprintf "function '%s' already defined" f.name, f.pos))
+    else
+      let analyzed_block, _ = analyze_block env f.block in
+      (* Renvoyer la définition IR1 avec le block analysé et l'environnement mis à jour *)
+      IR1.Func (f.name, List.map (fun (a: Syntax.arg) -> a.name) f.args, analyzed_block),
+      Env.add f.name (Func_t (Int_t, List.map (fun (a: Syntax.arg) -> a.type_t) f.args)) env
 
 (* Analyse sémantique du programme *)
 let rec analyze_prog env prog =
