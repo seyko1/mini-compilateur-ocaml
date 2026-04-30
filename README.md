@@ -135,6 +135,12 @@ Structures de programme
 - 🔜 Ajout de fonctions natives supplémentaires pour supporter les appels système en MIPS.
 
 
-## Liens du repository GIT
+## Liens repositories
+
+### Projet
 
 https://code.up8.edu/fgodin/p8-mini-compilateur
+
+### TPs et cours
+
+https://code.up8.edu/fgodin/p8-ic
